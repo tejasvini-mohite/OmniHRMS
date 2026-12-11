@@ -1,0 +1,221 @@
+/* =========================================================================
+   OmniHRMS India - Soft Professional Light Corporate Color Palette & 3D Styling
+   ========================================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Soft Professional Light Color System */
+  --bg-main: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --border-soft: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Soft Corporate Accents */
+  --accent-blue: #2563eb;
+  --accent-cyan: #0284c7;
+  --accent-indigo: #4f46e5;
+  --accent-emerald: #059669;
+  --accent-amber: #d97706;
+  --accent-rose: #e11d48;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(at 10% 12%, rgba(59, 130, 246, 0.06) 0px, transparent 45%),
+    radial-gradient(at 90% 85%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.04) 0px, transparent 65%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom Smooth Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =========================================================================
+   3D DEPTH & ELEVATION EFFECTS (Soft Light Aesthetic)
+   ========================================================================= */
+
+/* Soft 3D Glass Panels & Cards */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-soft);
+  box-shadow: 
+    0 10px 25px -5px rgba(15, 23, 42, 0.05),
+    0 4px 6px -2px rgba(15, 23, 42, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.glass-card, .card-3d {
+  background: linear-gradient(145deg, #ffffff 0%, #fcfdfe 100%);
+  border: 1px solid var(--border-soft);
+  box-shadow: 
+    0 8px 20px -4px rgba(15, 23, 42, 0.06),
+    0 3px 6px -2px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: perspective(1000px) translateZ(0);
+}
+
+.glass-card:hover, .card-3d:hover {
+  transform: perspective(1000px) translateY(-5px) translateZ(8px);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 
+    0 20px 35px -8px rgba(15, 23, 42, 0.1),
+    0 8px 16px -4px rgba(59, 130, 246, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* 3D Elevated Buttons with Press Action */
+.btn-3d {
+  position: relative;
+  box-shadow: 
+    0 2px 0 rgba(15, 23, 42, 0.15),
+    0 4px 10px -2px rgba(37, 99, 235, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 3px 0 rgba(15, 23, 42, 0.18),
+    0 8px 16px -2px rgba(37, 99, 235, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn-3d:active {
+  transform: translateY(2px);
+  box-shadow: 
+    0 1px 0 rgba(15, 23, 42, 0.15),
+    0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+/* 3D Employee Photo & Avatar with Soft Glow Ring */
+.avatar-3d {
+  position: relative;
+  box-shadow: 
+    0 6px 14px -3px rgba(15, 23, 42, 0.12),
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+  border: 2px solid #e2e8f0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  object-fit: cover;
+}
+
+.avatar-3d:hover {
+  transform: scale(1.08) rotate(1.5deg);
+  border-color: #3b82f6;
+  box-shadow: 
+    0 12px 24px -4px rgba(59, 130, 246, 0.22),
+    0 4px 8px rgba(15, 23, 42, 0.08),
+    inset 0 0 0 2px rgba(255, 255, 255, 1);
+}
+
+/* 3D Soft Badges */
+.badge-3d {
+  box-shadow: 
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 3D Employee Grid Card */
+.employee-profile-card-3d {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  box-shadow: 
+    0 8px 20px -4px rgba(15, 23, 42, 0.06),
+    0 3px 6px -2px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: perspective(1000px) translateZ(0);
+}
+
+.employee-profile-card-3d:hover {
+  transform: perspective(1000px) translateY(-6px) translateZ(10px);
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 
+    0 20px 35px -8px rgba(15, 23, 42, 0.12),
+    0 8px 16px -4px rgba(59, 130, 246, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Navigation active item */
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.02) 100%);
+  border-left: 3px solid #2563eb;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+/* Status Badges */
+.badge-active {
+  background-color: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.badge-probation {
+  background-color: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.badge-leave {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+/* Print Styling for Payslips */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print, header, aside, #loginOverlay {
+    display: none !important;
+  }
+  #salarySlipModal {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  #salarySlipModal > div {
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}

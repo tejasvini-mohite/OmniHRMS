@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System & DBMS | Launcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl text-center relative overflow-hidden">
+        <!-- Background glow -->
+        <div class="absolute -top-24 -left-24 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl"></div>
+
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/30 mb-5">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+        </div>
+
+        <h1 class="text-xl font-extrabold text-white">OmniWork EMS & DBMS</h1>
+        <p class="text-xs text-slate-400 mt-1">Employee Management with Advanced AI</p>
+
+        <!-- Status Box -->
+        <div id="statusContainer" class="my-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs">
+            <div id="checkingState" class="flex items-center justify-center space-x-2 text-indigo-400">
+                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>Connecting to local system...</span>
+            </div>
+
+            <div id="readyContent" class="hidden text-emerald-400 font-semibold space-y-1">
+                <div class="text-sm">✓ System is Online!</div>
+                <div class="text-slate-400 font-normal text-[11px]">Redirecting to dashboard...</div>
+            </div>
+
+            <div id="offlineContent" class="hidden text-amber-400 text-left space-y-2.5">
+                <div class="flex items-center space-x-2 font-bold text-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>Backend Server is Not Running</span>
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                    To start the website and database, simply double-click <strong class="text-indigo-300 font-mono">START_HERE.bat</strong> in this folder.
+                </p>
+                <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 text-[11px] text-slate-300 font-mono text-center">
+                    C:\Users\tejas\.gemini\antigravity\scratch\employee-management-system\START_HERE.bat
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <a id="openBtn" href="http://127.0.0.1:5050" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center justify-center space-x-2 transition">
+                <span>Open Dashboard (http://127.0.0.1:5050)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </a>
+            <button onclick="checkConnection()" class="text-[11px] text-slate-400 hover:text-slate-200 transition">
+                ↻ Check server status again
+            </button>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800/80 text-[10px] text-slate-500">
+            OmniWork • SQLite Database Engine • AI Intelligence Hub
+        </div>
+    </div>
+
+    <script>
+        async function checkConnection() {
+            const checking = document.getElementById('checkingState');
+            const ready = document.getElementById('readyContent');
+            const offline = document.getElementById('offlineContent');
+
+            checking.classList.remove('hidden');
+            ready.classList.add('hidden');
+            offline.classList.add('hidden');
+
+            try {
+                const res = await fetch('http://127.0.0.1:5050/api/dashboard/metrics', { mode: 'cors' });
+                if (res.ok) {
+                    checking.classList.add('hidden');
+                    ready.classList.remove('hidden');
+                    setTimeout(() => {
+                        window.location.href = 'http://127.0.0.1:5050';
+                    }, 800);
+                    return;
+                }
+            } catch (e) {
+                // Offline
+            }
+
+            checking.classList.add('hidden');
+            offline.classList.remove('hidden');
+        }
+
+        // Check on initial load and poll every 3 seconds
+        checkConnection();
+        setInterval(checkConnection, 3000);
+    </script>
+</body>
+</html>

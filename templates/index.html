@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniHRMS India | Enterprise Employee & People Operations Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .inr-symbol::before { content: "₹ "; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- CORPORATE LOGIN OVERLAY (Hidden once authenticated) -->
+    <!-- ========================================================= -->
+    <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md hidden p-4">
+        <div class="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            <!-- Ambient Glow -->
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-blue-500/25 mb-3">
+                    <i data-lucide="building-2" class="w-7 h-7 text-white"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">OmniHRMS India</h2>
+                <p class="text-xs text-slate-500 mt-1">Enterprise People Operations & HR Portal</p>
+            </div>
+
+            <!-- Demo Credentials Helper Box -->
+            <div class="mb-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs shadow-inner">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">⚡ Quick 1-Click Login:</span>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="fillLoginForm('admin@company.in', 'admin123')" class="p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 text-left transition flex items-center space-x-2.5 btn-3d">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Priya Patel" class="w-8 h-8 rounded-full avatar-3d shrink-0">
+                        <div>
+                            <div class="font-bold text-slate-900 text-xs leading-tight">Priya Patel</div>
+                            <div class="text-[10px] text-blue-600 font-medium">HR Administrator</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="fillLoginForm('aarav@company.in', 'aarav123')" class="p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 text-left transition flex items-center space-x-2.5 btn-3d">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Aarav Sharma" class="w-8 h-8 rounded-full avatar-3d shrink-0">
+                        <div>
+                            <div class="font-bold text-slate-900 text-xs leading-tight">Aarav Sharma</div>
+                            <div class="text-[10px] text-purple-600 font-medium">VP of Engineering</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Corporate Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input id="loginEmail" type="email" required placeholder="name@company.in" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div id="loginStatusMsg" class="text-xs text-rose-500 min-h-[16px] font-medium"></div>
+
+                <button id="loginSubmitBtn" type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold btn-3d shadow-lg shadow-blue-600/25 transition flex items-center justify-center space-x-2">
+                    <span>Sign In to HR Portal</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOP CORPORATE NAVIGATION BAR -->
+    <!-- ========================================================= -->
+    <header class="h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-40 px-6 flex items-center justify-between shadow-xs">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20">
+                <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-extrabold tracking-tight text-slate-900 flex items-center">
+                    OmniHRMS <span class="text-[10px] ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold flex items-center">🇮🇳 India</span>
+                </h1>
+                <p class="text-[11px] text-slate-500">Enterprise HR & People Operations Platform</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <!-- Digital Clock -->
+            <div class="hidden md:flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100/90 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 shadow-inner">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span id="liveClockDisplay">--:--:--</span>
+            </div>
+
+            <!-- Quick Punch In/Out Button -->
+            <button id="quickPunchBtn" onclick="toggleQuickPunch()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 btn-3d transition">
+                <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="quickPunchText">Punch In</span>
+            </button>
+
+            <!-- Quick Apply Leave Button -->
+            <button onclick="openApplyLeaveModal()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 btn-3d transition shadow-xs">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>Apply Leave</span>
+            </button>
+
+            <!-- Add Employee Button -->
+            <button onclick="openEmployeeModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-blue-600/25 flex items-center space-x-1.5 transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>+ Add Employee</span>
+            </button>
+
+            <div class="h-6 w-px bg-slate-200"></div>
+
+            <!-- Logged-in User Profile Dropdown / Logout -->
+            <div class="flex items-center space-x-2.5">
+                <img id="userHeaderPhoto" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-9 h-9 rounded-full avatar-3d">
+                <div class="hidden lg:block text-left text-xs leading-tight">
+                    <div class="font-bold text-slate-900" id="currentUserName">Priya Patel</div>
+                    <div class="text-[10px] text-emerald-600 font-semibold" id="currentUserRole">HR Administrator</div>
+                </div>
+                <button onclick="handleLogout()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-slate-100 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 flex overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-60 border-r border-slate-200/80 bg-white/70 backdrop-blur-sm p-4 flex flex-col justify-between shrink-0 select-none shadow-xs">
+            <nav class="space-y-1">
+                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider px-3 mb-2">Workplace</div>
+                <a href="#" data-tab="dashboard" class="nav-item active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-blue-600"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" data-tab="employees" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                    <span>Employees Directory</span>
+                </a>
+                <a href="#" data-tab="attendance" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="calendar-check" class="w-4 h-4 text-blue-600"></i>
+                    <span>Attendance & Leaves</span>
+                </a>
+                <a href="#" data-tab="payroll" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="receipt" class="w-4 h-4 text-blue-600"></i>
+                    <span>Payroll & Salary Slips</span>
+                </a>
+                <a href="#" data-tab="departments" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-blue-600"></i>
+                    <span>Departments</span>
+                </a>
+
+                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider px-3 pt-5 mb-2">Smart HR Tools</div>
+                <a href="#" data-tab="ai-hub" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i>
+                    <span>AI HR Assistant</span>
+                </a>
+                <a href="#" data-tab="settings" class="nav-item flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>
+                    <span>Company Settings</span>
+                </a>
+            </nav>
+
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500">
+                <div class="flex items-center space-x-2 text-slate-800 font-bold mb-1">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Compliant HRMS</span>
+                </div>
+                <div class="text-[11px] text-slate-500">EPF, PT & Indian Labor Norms Ready</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+
+            <!-- ========================================================= -->
+            <!-- TAB 1: DASHBOARD -->
+            <!-- ========================================================= -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Welcome Banner -->
+                <div class="p-6 rounded-3xl bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-white border border-blue-100/90 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200">
+                                🏢 Indian Tech Operations
+                            </span>
+                            <span class="text-xs text-slate-500 font-medium">FY 2025-2026</span>
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Namaste, <span id="welcomeUserName">Priya</span>!</h2>
+                        <p class="text-xs text-slate-600 mt-1 max-w-xl">
+                            Real-time overview of staff headcount, monthly payroll burn, attendance logs, and leave balances across Bengaluru, Mumbai, Pune, Delhi NCR, and Hyderabad.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <button onclick="openEmployeeModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-blue-600/20 transition flex items-center space-x-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add New Employee</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Top Metric Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Staff Count</span>
+                            <div id="metricTotalHeadcount" class="text-3xl font-extrabold text-slate-900 mt-1">6</div>
+                            <span class="text-[11px] text-emerald-600 font-medium flex items-center mt-1">
+                                <i data-lucide="check" class="w-3 h-3 mr-1"></i> Across Indian tech hubs
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Average CTC</span>
+                            <div id="metricAvgSalary" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">₹ 18.2 L</div>
+                            <span class="text-[11px] text-slate-500 font-medium flex items-center mt-1">
+                                Annual compensation
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+                            <i data-lucide="indian-rupee" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Presence</span>
+                            <div id="metricPresentToday" class="text-3xl font-extrabold text-slate-900 mt-1">6 / 6</div>
+                            <span class="text-[11px] text-blue-600 font-medium flex items-center mt-1">
+                                100% on duty / remote
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Team Performance</span>
+                            <div id="metricAvgRating" class="text-3xl font-extrabold text-slate-900 mt-1">★ 4.7</div>
+                            <span class="text-[11px] text-amber-600 font-medium flex items-center mt-1">
+                                High execution benchmark
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-200/80 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600 mr-2"></i>
+                                Headcount & Total Payroll Spend by Department
+                            </h3>
+                            <span class="text-xs text-slate-500 font-medium">Values in ₹ Lakhs</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="deptHeadcountChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 mr-2"></i>
+                                Retention Risk Radar
+                            </h3>
+                            <span class="text-xs text-slate-500 font-medium">AI Analyzed</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="attritionRiskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Table Preview -->
+                <div class="glass-panel rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center">
+                                <i data-lucide="users" class="w-4 h-4 text-blue-600 mr-1.5"></i>
+                                Current Staff Roster (Ready for User Additions)
+                            </h4>
+                        </div>
+                        <button onclick="switchTab('employees')" class="text-xs text-blue-600 hover:text-blue-700 font-semibold">Open Full Directory →</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100/70 text-slate-600 uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Employee</th>
+                                    <th class="px-4 py-3">Role</th>
+                                    <th class="px-4 py-3">Department</th>
+                                    <th class="px-4 py-3">Hub Location</th>
+                                    <th class="px-4 py-3">Annual CTC</th>
+                                    <th class="px-4 py-3 text-right">Quick Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardQuickStaffBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 2: EMPLOYEES DIRECTORY -->
+            <!-- ========================================================= -->
+            <section id="tab-employees" class="tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                            <span>Employee Directory</span>
+                            <span class="ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-semibold border border-blue-200">3D Interactive Roster</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Indian corporate team members with real-time profiles, compensation, and salary slips.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <!-- 3D Card / Table View Toggle -->
+                        <div class="flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs shadow-inner">
+                            <button id="viewToggleCardsBtn" onclick="setEmployeeView('cards')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition flex items-center space-x-1">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                                <span>3D Cards</span>
+                            </button>
+                            <button id="viewToggleTableBtn" onclick="setEmployeeView('table')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center space-x-1">
+                                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                                <span>Table</span>
+                            </button>
+                        </div>
+
+                        <span id="empTotalCount" class="text-xs px-2.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 shadow-xs">6 Members</span>
+                        <button onclick="openEmployeeModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-blue-600/25 flex items-center space-x-1.5 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>+ Add Employee</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="glass-panel p-3.5 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 shadow-xs">
+                    <div>
+                        <input id="empSearchInput" oninput="loadEmployees(1)" type="text" placeholder="Search by name, role, city, or skill..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <select id="empFilterDept" onchange="loadEmployees(1)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="empFilterStatus" onchange="loadEmployees(1)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                            <option value="">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Probation">Probation</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3D CARDS GRID VIEW (Default) -->
+                <div id="employeesCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-1"></div>
+
+                <!-- TABLE VIEW (Alternative) -->
+                <div id="employeesTableView" class="glass-panel rounded-2xl border border-slate-200 overflow-hidden hidden shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100/70 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Employee</th>
+                                    <th class="px-4 py-3">Designation & Department</th>
+                                    <th class="px-4 py-3">Location</th>
+                                    <th class="px-4 py-3">Annual CTC</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="p-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 bg-slate-50/50">
+                        <span id="empPageInfo">Page 1 of 1</span>
+                        <div class="space-x-2">
+                            <button id="empPrevBtn" onclick="prevEmpPage()" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 transition shadow-xs">Previous</button>
+                            <button id="empNextBtn" onclick="nextEmpPage()" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 transition shadow-xs">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 3: ATTENDANCE & LEAVES -->
+            <!-- ========================================================= -->
+            <section id="tab-attendance" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Attendance & Leave Management</h2>
+                        <p class="text-xs text-slate-500">Real-time attendance logs, punch times, and Indian leave balance records</p>
+                    </div>
+                    <button onclick="openApplyLeaveModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-blue-600/25 transition flex items-center space-x-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Apply for Leave</span>
+                    </button>
+                </div>
+
+                <!-- Leave Balances Preview Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="leaveBalancesContainer">
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Casual Leave (CL)</span>
+                        <div class="text-3xl font-extrabold text-slate-900 mt-1">9 <span class="text-xs font-normal text-slate-500">/ 12 Remaining</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Accredited for personal & urgent affairs</div>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Sick Leave (SL)</span>
+                        <div class="text-3xl font-extrabold text-slate-900 mt-1">9 <span class="text-xs font-normal text-slate-500">/ 10 Remaining</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Accredited for health & medical rest</div>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Earned Leave (EL)</span>
+                        <div class="text-3xl font-extrabold text-slate-900 mt-1">12 <span class="text-xs font-normal text-slate-500">/ 15 Remaining</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Privilege leave for planned holidays</div>
+                    </div>
+                </div>
+
+                <!-- Attendance & Leave History Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Daily Attendance Table -->
+                    <div class="glass-panel rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/50">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Recent Attendance Logs</h4>
+                        </div>
+                        <div class="overflow-x-auto max-h-96">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-600 uppercase font-semibold sticky top-0 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Employee</th>
+                                        <th class="px-4 py-2.5">Date</th>
+                                        <th class="px-4 py-2.5">Status</th>
+                                        <th class="px-4 py-2.5">Punch In</th>
+                                        <th class="px-4 py-2.5">Punch Out</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Leave Requests -->
+                    <div class="glass-panel rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/50">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Leave Applications & History</h4>
+                        </div>
+                        <div class="overflow-x-auto max-h-96">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-600 uppercase font-semibold sticky top-0 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Employee</th>
+                                        <th class="px-4 py-2.5">Type</th>
+                                        <th class="px-4 py-2.5">Dates</th>
+                                        <th class="px-4 py-2.5">Status</th>
+                                        <th class="px-4 py-2.5 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leavesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 4: PAYROLL & SALARY SLIPS -->
+            <!-- ========================================================= -->
+            <section id="tab-payroll" class="tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Payroll & Compensation Management</h2>
+                        <p class="text-xs text-slate-500">Monthly Indian CTC disbursements, EPF, Professional Tax, and printable pay slips</p>
+                    </div>
+                    <button onclick="triggerPayrollRun()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-emerald-600/25 transition flex items-center space-x-1.5">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>Process Monthly Payroll Run</span>
+                    </button>
+                </div>
+
+                <!-- Payroll Table -->
+                <div class="glass-panel rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Employee</th>
+                                    <th class="px-4 py-3">Department</th>
+                                    <th class="px-4 py-3">Annual CTC</th>
+                                    <th class="px-4 py-3">Gross / Mo</th>
+                                    <th class="px-4 py-3">PF & PT Deductions</th>
+                                    <th class="px-4 py-3">Net Take-Home</th>
+                                    <th class="px-4 py-3 text-right">Salary Slip</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 5: DEPARTMENTS -->
+            <!-- ========================================================= -->
+            <section id="tab-departments" class="tab-content hidden space-y-4">
+                <div class="pb-2">
+                    <h2 class="text-lg font-bold text-slate-900">Department Structure & Budgets</h2>
+                    <p class="text-xs text-slate-500">Operational units across Indian hubs with CTC payroll utilization</p>
+                </div>
+                <div id="departmentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 6: AI HR ASSISTANT -->
+            <!-- ========================================================= -->
+            <section id="tab-ai-hub" class="tab-content hidden space-y-6">
+                <!-- Banner -->
+                <div class="p-6 rounded-3xl bg-gradient-to-r from-purple-50/80 via-indigo-50/40 to-white border border-purple-200/80 shadow-xs">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold border border-purple-200 flex items-center">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 mr-1 text-purple-600"></i> AI People Intelligence
+                        </span>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Ask HR Intelligence Assistant</h2>
+                    <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+                        Ask any question about your workforce in natural English (e.g. <em>"Show average salary by department"</em>, <em>"Who has highest retention risk?"</em>, <em>"List engineers in Bengaluru"</em>). The assistant generates clean business summaries and graphs.
+                    </p>
+                </div>
+
+                <!-- Natural Language Query Box -->
+                <div class="glass-panel p-6 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                    <div class="flex gap-2">
+                        <input id="aiSqlPromptInput" type="text" placeholder="Ask anything e.g. 'Show average salary by department' or 'Show team members in Bengaluru'..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition">
+                        <button id="aiSqlSubmitBtn" onclick="submitTextToSQL()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold btn-3d shadow-md shadow-purple-600/25 flex items-center space-x-1.5 transition shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Ask Assistant</span>
+                        </button>
+                    </div>
+
+                    <!-- Preset Quick Prompts -->
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        <span class="text-slate-400 text-[11px] self-center font-medium">Try:</span>
+                        <button onclick="setAIPrompt('Show average salary by department')" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg text-slate-700 border border-slate-200 transition shadow-2xs">
+                            Average salary by department
+                        </button>
+                        <button onclick="setAIPrompt('Who are the highest paid employees?')" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg text-slate-700 border border-slate-200 transition shadow-2xs">
+                            Highest paid team members
+                        </button>
+                        <button onclick="setAIPrompt('Show employees with high attrition risk')" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg text-slate-700 border border-slate-200 transition shadow-2xs">
+                            Retention risk analysis
+                        </button>
+                        <button onclick="setAIPrompt('Show department budget vs actual payroll spend')" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg text-slate-700 border border-slate-200 transition shadow-2xs">
+                            Department budget utilization
+                        </button>
+                    </div>
+
+                    <div id="aiSqlStatus" class="text-xs"></div>
+
+                    <!-- Clean Results Container -->
+                    <div id="aiSqlResultsContainer" class="hidden space-y-4 pt-2">
+                        <!-- Natural Language Answer Box -->
+                        <div class="p-4 bg-purple-50/80 border border-purple-200/80 rounded-2xl flex items-start space-x-3">
+                            <i data-lucide="bot" class="w-5 h-5 text-purple-600 shrink-0 mt-0.5"></i>
+                            <div class="flex-1">
+                                <div class="text-xs font-bold text-purple-700 uppercase tracking-wider mb-1">Executive Answer:</div>
+                                <div id="aiQuerySummary" class="text-xs text-slate-800 leading-relaxed font-medium"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Graph Canvas -->
+                        <div class="h-64 relative bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                            <canvas id="aiDynamicChartCanvas"></canvas>
+                        </div>
+
+                        <!-- Data Table Output -->
+                        <div class="overflow-x-auto max-h-64 rounded-2xl border border-slate-200 shadow-xs">
+                            <table class="w-full text-left text-xs">
+                                <thead id="aiResultsTableHead" class="bg-slate-100 text-slate-700 uppercase font-semibold sticky top-0 border-b border-slate-200"></thead>
+                                <tbody id="aiResultsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-Tools: Retention Advisor & 360 Review Generator -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Retention Risk Analyzer -->
+                    <div class="glass-panel p-5 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 mr-2"></i>
+                                Retention Risk & Flight Prevention Advisor
+                            </h3>
+                        </div>
+                        <p class="text-xs text-slate-500">Calculates flight risk score, compensation gap, burnout, and generates personalized retention actions.</p>
+                        
+                        <div class="flex gap-2">
+                            <select id="aiAttritionEmpSelect" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:bg-white">
+                                <option value="">-- Select an Employee --</option>
+                            </select>
+                            <button onclick="runAttritionAnalysis()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold btn-3d transition shrink-0">
+                                Analyze Risk
+                            </button>
+                        </div>
+
+                        <div id="aiAttritionResults" class="hidden"></div>
+                    </div>
+
+                    <!-- 360 Performance Review Generator -->
+                    <div class="glass-panel p-5 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                                <i data-lucide="award" class="w-4 h-4 text-blue-600 mr-2"></i>
+                                Smart 360 Performance Appraisal Generator
+                            </h3>
+                        </div>
+                        <p class="text-xs text-slate-500">Synthesizes employee deliverables, ratings, and tenure into a formal corporate appraisal summary.</p>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="aiReviewEmpSelect" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:bg-white">
+                                <option value="">-- Select Employee --</option>
+                            </select>
+                            <select id="aiReviewPeriodSelect" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:bg-white">
+                                <option value="Annual 2025-26">Annual 2025-26</option>
+                                <option value="Q1 2026">Q1 2026</option>
+                                <option value="Mid-Year 2025">Mid-Year 2025</option>
+                            </select>
+                        </div>
+                        <button onclick="generateAIReview()" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d transition">
+                            Generate Formal 360° Appraisal Draft
+                        </button>
+
+                        <div id="aiReviewResults" class="hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Resume Parser -->
+                <div class="glass-panel p-5 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                            <i data-lucide="file-text" class="w-4 h-4 text-purple-600 mr-2"></i>
+                            Candidate Resume Parser & 1-Click Onboarder
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-500">Paste an applicant's resume or bio to extract candidate name, contact, skills, and onboard with 1 click.</p>
+
+                    <textarea id="aiResumeInput" rows="3" placeholder="Paste candidate resume snippet or LinkedIn bio here... (e.g. Siddharth Joshi, Senior Python Engineer with 6 years experience in FastAPI, Docker, and PostgreSQL based in Pune...)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition"></textarea>
+
+                    <button onclick="parseResumeText()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold btn-3d transition">
+                        Parse Candidate Profile
+                    </button>
+
+                    <div id="aiResumeResults" class="hidden"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 7: SETTINGS -->
+            <!-- ========================================================= -->
+            <section id="tab-settings" class="tab-content hidden space-y-6 max-w-3xl">
+                <div class="pb-2">
+                    <h2 class="text-lg font-bold text-slate-900">Company & Portal Settings</h2>
+                    <p class="text-xs text-slate-500">Configure organization details, database backups, and AI credentials</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                    <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                        <i data-lucide="building" class="w-4 h-4 text-blue-600 mr-2"></i>
+                        Corporate Entity Details
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="text-slate-500 block mb-1 font-medium">Company Registered Name</label>
+                            <input type="text" readonly value="OmniHR Technologies India Pvt. Ltd." class="w-full bg-slate-100 border border-slate-200 rounded-xl p-2 text-slate-800">
+                        </div>
+                        <div>
+                            <label class="text-slate-500 block mb-1 font-medium">Headquarters Location</label>
+                            <input type="text" readonly value="Bengaluru, Karnataka - 560103" class="w-full bg-slate-100 border border-slate-200 rounded-xl p-2 text-slate-800">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-3xl border border-slate-200 space-y-4 shadow-xs">
+                    <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                        <i data-lucide="key" class="w-4 h-4 text-purple-600 mr-2"></i>
+                        Google Gemini AI Configuration (Optional)
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        The built-in intelligent engine handles all workforce queries offline. You can also connect a Google Gemini API key here for conversational multi-turn reasoning.
+                    </p>
+                    <div class="flex items-center space-x-2 text-xs py-1" id="settingsGeminiStatus"></div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-700">Gemini API Key</label>
+                        <input id="settingsGeminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white font-mono transition">
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="saveGeminiKey()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d transition">Save Key</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- REALISTIC INDIAN SALARY SLIP MODAL (PRINTABLE) -->
+    <!-- ========================================================= -->
+    <div id="salarySlipModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden p-4">
+        <div class="bg-white text-slate-900 rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-8 shadow-2xl relative border border-slate-200">
+            <button onclick="closeSalarySlipModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1 no-print">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Salary Slip Content -->
+            <div id="salarySlipContent"></div>
+
+            <!-- Print Actions -->
+            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between no-print">
+                <span class="text-xs text-slate-500">System generated salary slip • Valid for banking and taxation</span>
+                <div class="space-x-2">
+                    <button onclick="closeSalarySlipModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Close</button>
+                    <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold btn-3d shadow flex items-center space-x-1.5 inline-flex">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print / Save as PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLY LEAVE MODAL -->
+    <!-- ========================================================= -->
+    <div id="applyLeaveModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-md p-6 shadow-2xl relative text-slate-900">
+            <button onclick="closeApplyLeaveModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-2 mb-4">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Apply for Leave</h3>
+            </div>
+
+            <form onsubmit="handleApplyLeaveSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Applying Employee *</label>
+                    <select id="leaveApplicantSelect" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:bg-white focus:border-blue-500 transition"></select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Leave Category *</label>
+                    <select id="leaveTypeSelect" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                        <option value="Casual Leave (CL)">Casual Leave (CL)</option>
+                        <option value="Sick Leave (SL)">Sick Leave (SL)</option>
+                        <option value="Earned Leave (EL)">Earned Leave (EL)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Start Date *</label>
+                        <input id="leaveStartDate" required type="date" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">End Date *</label>
+                        <input id="leaveEndDate" required type="date" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Reason for Leave</label>
+                    <textarea id="leaveReason" rows="2" placeholder="Personal commitment / medical recovery..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeApplyLeaveModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl btn-3d shadow">Submit & Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: ADD / EDIT EMPLOYEE FORM -->
+    <!-- ========================================================= -->
+    <div id="employeeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm hidden p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl relative text-slate-900">
+            <button onclick="closeEmployeeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-2 mb-4">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 id="employeeModalTitle" class="text-base font-bold text-slate-900">Onboard New Employee</h3>
+                    <p class="text-[11px] text-slate-500">Add an employee to the Indian corporate directory</p>
+                </div>
+            </div>
+
+            <form onsubmit="saveEmployeeForm(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="empEditId" value="">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">First Name *</label>
+                        <input id="empFirstName" required type="text" placeholder="e.g. Siddharth" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Last Name *</label>
+                        <input id="empLastName" required type="text" placeholder="e.g. Joshi" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Corporate Email Address *</label>
+                        <input id="empEmail" required type="email" placeholder="name@company.in" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Mobile (+91) *</label>
+                        <input id="empPhone" required type="text" placeholder="+91 98200 00000" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Department *</label>
+                        <select id="empDepartment" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition"></select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Designation / Role *</label>
+                        <select id="empRole" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Annual CTC (in ₹ INR) *</label>
+                        <input id="empSalary" required type="number" step="10000" placeholder="1400000" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 font-mono focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Work Location City *</label>
+                        <select id="empLocationCity" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                            <option value="Bengaluru">Bengaluru</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Delhi NCR">Delhi NCR</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">PAN Number</label>
+                        <input id="empPan" type="text" placeholder="ABCPS1234F" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 font-mono uppercase focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">UAN / PF Number</label>
+                        <input id="empUan" type="text" placeholder="100987654321" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 font-mono focus:bg-white focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Employee Profile Photo URL</label>
+                    <input id="empPhotoUrl" type="text" placeholder="https://images.unsplash.com/..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 text-xs focus:bg-white focus:border-blue-500 transition">
+                    <!-- Quick Avatar Presets -->
+                    <div class="flex items-center space-x-2 mt-2">
+                        <span class="text-[10px] text-slate-500 font-medium">Quick Presets:</span>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="Tech Lead Male">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="HR Lead Female">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="Senior Dev Male">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="Designer Female">
+                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="Sales Exec Male">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                        <button type="button" onclick="setAvatarPreset('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=250&auto=format&fit=crop&q=80')" class="w-6 h-6 rounded-full overflow-hidden border border-slate-300 hover:border-blue-500 transition" title="Backend Engineer Female">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Technical / Professional Skills (comma-separated)</label>
+                    <input id="empSkills" type="text" placeholder="Python, React, AWS, System Architecture..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-slate-900 focus:bg-white focus:border-blue-500 transition">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeEmployeeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold btn-3d shadow">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/ai_hub.js"></script>
+</body>
+</html>
